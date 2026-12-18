@@ -50,6 +50,7 @@ macos/.config/karabiner/automatic_backups/
 .pi/agent/sessions
 .pi/agent/npm
 .pi/agent/auth.json
+.pi/agent/trust.json
 .pi/agent/debug-payloads/
 .pi/agent/models-store.json
 .pi/agent/crashes.json
@@ -58,6 +59,7 @@ macos/.config/karabiner/automatic_backups/
 
 .pi/web-search-cache
 .pi/agent/web-search-cache/
+.pi/agent/pi-web-access/
 
 .pi/agent/.pi-hermes*
 .pi/agent/pi-hermes-memory/*
