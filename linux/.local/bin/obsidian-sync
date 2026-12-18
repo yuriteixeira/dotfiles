@@ -2,7 +2,12 @@
 
 echo '>>> Obsidian Sync STARTED'
 
-obsidianApp="obsidian"
+# Sway takes the app id from StartupWMClass in the desktop file.
+# The official Obsidian build sets it to "md.obsidian.Obsidian",
+# so that is the id sway reports, not "obsidian".
+isObsidian() {
+  [[ "$1" == "obsidian" || "$1" == "md.obsidian.Obsidian" ]]
+}
 previouslyFocusedApp=""
 
 cd $HOME/Workspaces/github/yuriteixeira/notes
@@ -18,7 +23,7 @@ swaymsg -t subscribe '["window"]' -m | while read -r event; do
   currentlyFocusedApp=$(echo "$event" | jq -r "$focusEventSelector | $waylandSelector // $xwaylandSelector")
   openedApp=$(echo "$event" | jq -r "$openedAppEventSelector | $waylandSelector // $xwaylandSelector")
 
-  if [ "$openedApp" == "$obsidianApp" ]; then
+  if isObsidian "$openedApp"; then
     git pull --rebase 
     notify-send "Notes pulled!"
     echo '>>> Obsidian Sync: NOTES PULLED'
@@ -29,8 +34,10 @@ swaymsg -t subscribe '["window"]' -m | while read -r event; do
     continue
   fi
 
-  gainedFocus=$([ "$currentlyFocusedApp" == "$obsidianApp" ] && [ "$previouslyFocusedApp" != "$obsidianApp" ] && echo 1)
-  lostFocus=$([ "$previouslyFocusedApp" == "$obsidianApp" ] && [ "$currentlyFocusedApp" != "$obsidianApp" ] && echo 1)
+  gainedFocus=""
+  lostFocus=""
+  isObsidian "$currentlyFocusedApp" && ! isObsidian "$previouslyFocusedApp" && gainedFocus=1
+  isObsidian "$previouslyFocusedApp" && ! isObsidian "$currentlyFocusedApp" && lostFocus=1
 
   if [ "$lostFocus" == "1" ]; then
     git add . 
