@@ -46,5 +46,6 @@
   "deviceId": "26d5dd59-e3ac-4dc6-9d3d-34237445da5f",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@tian.zuo/pi-ask-user\",\"scope\":\"user\"}": "0.2.2"
-  }
+  },
+  "tuiMode": "regular"
 }
