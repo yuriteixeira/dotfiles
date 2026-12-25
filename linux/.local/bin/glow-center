@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Render a markdown file with glow and center the whole block in the terminal.
+#
+# Usage:
+#   glow-center [-w width] [-s style] [file.md]
+#
+#   -w width   container width in columns (passed to glow -w)
+#   -s style   glow style (passed to glow -s); defaults to the style set in
+#              the glow config, or "auto" when none is set
+#   file       markdown file; reads stdin when omitted
+#
+# Without -w, glow picks its own wrap width and the block is centered as-is.
+
+set -euo pipefail
+
+width=""
+style=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -w)
+      [[ -n "${2:-}" ]] || { echo "glow-center: -w needs a width" >&2; exit 1; }
+      width="$2"; shift 2 ;;
+    -s)
+      [[ -n "${2:-}" ]] || { echo "glow-center: -s needs a style" >&2; exit 1; }
+      style="$2"; shift 2 ;;
+    *) break ;;
+  esac
+done
+
+file="${1:-}"
+
+# glow switches to a "notty" style when stdout is a pipe and no style flag was
+# given, which drops all colors. Since we always pipe glow into awk, pass a
+# style explicitly: use the one from the glow config, else "auto".
+if [[ -z "$style" ]]; then
+  glow_conf="${XDG_CONFIG_HOME:-$HOME/.config}/glow/glow.yml"
+  if [[ -f "$glow_conf" ]]; then
+    style="$(awk '/^style:/{sub(/^style:[ \t]*/, ""); print; exit}' "$glow_conf")"
+  fi
+  [[ -n "$style" ]] || style="$HOME/.config/glow/base16.json"
+fi
+
+term="$(tput cols 2>/dev/null || true)"
+[[ -n "$term" ]] || term="${COLUMNS:-80}"
+
+glow_args=(-s "$style")
+[[ -n "$width" ]] && glow_args+=(-w "$width")
+[[ -n "$file" ]] && glow_args+=("$file")
+
+glow "${glow_args[@]}" | awk -v term="$term" '
+  {
+    lines[NR] = $0
+    plain = lines[NR]
+    gsub(/\x1b\[[0-9;]*m/, "", plain)
+    if (length(plain) > max) max = length(plain)
+  }
+  END {
+    shift = int((term - max) / 2)
+    if (shift < 0) shift = 0
+    for (i = 1; i <= NR; i++) print sprintf("%*s%s", shift, "", lines[i])
+  }'
