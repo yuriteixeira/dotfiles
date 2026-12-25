@@ -23,7 +23,8 @@
             "minimal": null,
             "medium": null,
             "max": "max"
-          }
+          },
+          "maxTokens": 65536
         }
       ]
     }
