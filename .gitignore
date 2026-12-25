@@ -70,6 +70,9 @@ macos/.config/karabiner/automatic_backups/
 .playwright
 .playwright-cli
 
+# AppImages (downloaded by package scripts, too large for git)
+linux/.local/bin/*.AppImage
+
 # Nchat
 linux/.local/bin/nchat
 .config/nchat
@@ -77,3 +80,6 @@ linux/.local/bin/nchat
 !.config/nchat/app.conf
 !.config/nchat/color.conf
 !.config/nchat/key.conf
+
+# Greycard (photo manager and editor)
+.greycard
