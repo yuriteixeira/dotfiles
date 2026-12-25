@@ -70,6 +70,9 @@ macos/.config/karabiner/automatic_backups/
 .playwright
 .playwright-cli
 
+# Local caches
+linux/.local/share/applications/*.cache
+
 # AppImages (downloaded by package scripts, too large for git)
 linux/.local/bin/*.AppImage
 
